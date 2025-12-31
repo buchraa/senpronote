@@ -1,0 +1,151 @@
+<div class="space-y-6">
+    
+
+    <!-- Header page -->
+    <div class="flex items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Dashboard Admin</h1>
+            <p class="text-sm text-gray-500">
+                Pilotage inscriptions, classes et enseignants.
+            </p>
+        </div>
+
+        <button type="button" (click)="refresh()"
+            class="px-3 py-1.5 rounded bg-indigo-600 text-white text-sm hover:bg-indigo-500">
+            Rafraîchir
+        </button>
+    </div>
+     <ng-container *ngIf="vm$ | async as vm">
+
+      <!-- Loading -->
+    <div *ngIf="vm.loading" class="text-sm text-gray-500">Chargement…</div>
+
+    <!-- Error -->
+    <div *ngIf="!vm.loading && vm.error" class="text-sm text-red-600">
+      {{ vm.error }}
+    </div>
+
+
+    <!-- Content -->
+    <ng-container *ngIf="!vm.loading && !vm.error">
+      <!-- KPI cards -->
+
+        <!-- KPI cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-lg shadow p-4">
+                <p class="text-xs text-gray-500">Demandes en attente</p>
+                <p class="text-2xl font-bold text-gray-900">
+                    {{ vm?.kpis?.pendingEnrollments }}
+                </p>
+                <a routerLink="/admin/enrollments" class="text-xs text-indigo-600 hover:underline">
+                    Voir les demandes →
+                </a>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-4">
+                <p class="text-xs text-gray-500">Élèves</p>
+                <p class="text-2xl font-bold text-gray-900">
+                    {{ vm.kpis?.totalStudents }}
+                </p>
+                <p class="text-xs text-gray-400">Total inscrits</p>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-4">
+                <p class="text-xs text-gray-500">Enseignants</p>
+                <p class="text-2xl font-bold text-gray-900">
+                    {{ vm.kpis?.totalTeachers }}
+                </p>
+                <a routerLink="/admin/users" class="text-xs text-indigo-600 hover:underline">
+                    Gérer →
+                </a>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-4">
+                <p class="text-xs text-gray-500">Classes / Groupes</p>
+                <p class="text-2xl font-bold text-gray-900">
+                    {{ vm.kpis?.totalClassGroups }}
+                </p>
+                <a routerLink="/admin/classes-subjects" class="text-xs text-indigo-600 hover:underline">
+                    Paramétrer →
+                </a>
+            </div>
+        </div>
+
+        <!-- 2 colonnes -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+            <!-- Dernières demandes -->
+            <section class="lg:col-span-2 bg-white rounded-lg shadow p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-gray-800">
+                        Dernières demandes d’inscription
+                    </h2>
+                    <a routerLink="/admin/enrollments" class="text-xs text-indigo-600 hover:underline">
+                        Tout voir →
+                    </a>
+                </div>
+
+                @if (vm.recentEnrollments.length) { <div class="text-sm text-gray-500">
+                    Aucune demande pour le moment.
+                </div>}
+
+                @if (vm.recentEnrollments.length) { <div class="overflow-x-auto">
+                    <table class="min-w-full text-xs">
+                        <thead class="bg-gray-50 border-b">
+                            <tr>
+                                <th class="px-3 py-2 text-left">Famille</th>
+                                <th class="px-3 py-2 text-left">Code</th>
+                                <th class="px-3 py-2 text-left">Enfants</th>
+                                <th class="px-3 py-2 text-left">Statut</th>
+                                <th class="px-3 py-2 text-left"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (r of vm.recentEnrollments; track $index) { <tr class="border-b hover:bg-gray-50">
+                                <td class="px-3 py-2">{{ r.familyName || '—' }}</td>
+                                <td class="px-3 py-2">{{ r.familyCode || '—' }}</td>
+                                <td class="px-3 py-2">{{ r.childrenCount || 0 }}</td>
+                                <td class="px-3 py-2">
+                                    <span class="px-2 py-1 rounded-full text-[0.7rem] font-medium"
+                                        [ngClass]="badgeClass(r.status)">
+                                        {{ r.status }}
+                                    </span>
+                                </td>
+                                <td class="px-3 py-2">
+                                    <a [routerLink]="['/admin/enrollment', r.id]"
+                                        class="text-indigo-600 hover:underline">
+                                        Détail →
+                                    </a>
+                                </td>
+                            </tr>}
+                        </tbody>
+                    </table>
+                </div>}
+            </section>
+
+            <!-- Alertes
+      <section class="bg-white rounded-lg shadow p-4 space-y-3">
+        <h2 class="text-sm font-semibold text-gray-800">Alertes</h2>
+
+        <div *ngIf="!alerts.length" class="text-sm text-gray-500">
+          Rien à signaler ✅
+        </div>
+
+        <div *ngIf="alerts.length" class="space-y-2">
+          <div
+            *ngFor="let a of alerts"
+            class="border rounded p-3 text-xs"
+            [ngClass]="{
+              'border-yellow-200 bg-yellow-50 text-yellow-900': a.type === 'WARN',
+              'border-red-200 bg-red-50 text-red-900': a.type === 'ERROR',
+              'border-blue-200 bg-blue-50 text-blue-900': a.type === 'INFO'
+            }"
+          >
+            {{ a.message }}
+          </div>
+        </div>
+      </section> -->
+        </div>
+</ng-container>
+</ng-container>
+</div>

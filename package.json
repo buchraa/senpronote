@@ -1,0 +1,12 @@
+{
+  "name": "senpronote",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix backend i && npm --prefix frontend i",
+    "dev:backend": "npm --prefix backend run start:dev",
+    "dev:frontend": "npm --prefix frontend run start",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "start:backend": "npm --prefix backend run start:prod"
+  }
+}

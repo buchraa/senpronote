@@ -1,0 +1,21 @@
+.input{
+  width:100%;
+  border:1px solid rgb(203 213 225);
+  border-radius:10px;
+  padding:10px 12px;
+  font-size:14px;
+  outline:none;
+  background:white;
+}
+.input:focus{
+  box-shadow:0 0 0 3px rgba(99,102,241,.25);
+  border-color: rgb(99 102 241);
+}
+.btn-secondary{
+  border:1px solid rgb(203 213 225);
+  background:white;
+  padding:8px 12px;
+  border-radius:10px;
+  font-size:14px;
+}
+.btn-secondary:hover{ background: rgb(248 250 252); }
