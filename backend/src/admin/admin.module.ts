@@ -26,10 +26,13 @@ import { SchoolYearService } from 'src/schoolYear/schoolYear.service';
 import { SchoolYear } from 'src/schoolYear/entities/school-year.entity';
 import { JwtStrategy } from 'src/auth/jwt.strategy';
 import { MailService } from 'src/mail/mail.service';
+import { Evaluation } from 'src/evaluations/entities/evaluation.entity';
+import { Grade } from 'src/grades/entities/grade.entity';
+import { TeachingAssignment } from 'src/teachers/entities/teaching-assignment.entity';
 
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Parent, User, Student, Teacher, Staff, Subject, ClassGroup, EnrollmentRequest, SchoolYear]),AuthModule, StudentsModule, ParentsModule, AuthModule, UsersModule, TeachersModule, StaffModule],
+  imports: [TypeOrmModule.forFeature([TeachingAssignment, Parent, User, Student, Teacher, Staff, Evaluation, Grade,  Subject, ClassGroup, EnrollmentRequest, SchoolYear]),AuthModule, StudentsModule, ParentsModule, AuthModule, UsersModule, TeachersModule, StaffModule],
   controllers: [AdminUsersController],
   providers: [MailService, ParentsService, UsersService, AuthService, JwtService, TeachersService, StaffService, AdminDashboardService, SchoolYearService,],
   

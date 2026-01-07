@@ -29,6 +29,10 @@ export interface ClassGroup {
   teachers?: { id:number; fullName:string }[];
   students?: { id:number; fullName:string; studentRef?:string|null }[];
 }
+type Option = { value: string; label: string };
+
+type LevelKey = 'PRIMARY' | 'COLLEGE' | 'LYCEE';
+
 
 @Component({
   selector: 'app-admin-classes-subjects',
@@ -39,13 +43,50 @@ export interface ClassGroup {
 export class AdminClassesSubjects {
   private admin = inject(AdminService);
 
+
   // --- UI state (form)
   form = {
     code: '',
-    label: '',
-    level: '',
+    label: '' ,
+    level: ''as '' | LevelKey,
     maxStudents: undefined as number | undefined,
   };
+  // ✅ Cycles France
+  levels: Option[] = [
+    { value: 'PRIMARY', label: 'Primaire' },
+    { value: 'COLLEGE', label: 'Collège' },
+    { value: 'LYCEE', label: 'Lycée' },
+  ];
+
+  private codesByLevel: Record<LevelKey, Option[]> = {
+    PRIMARY: [
+      { value: 'CI', label: 'CI' },
+      { value: 'CP', label: 'CP' },
+      { value: 'CE1', label: 'CE1' },
+      { value: 'CE2', label: 'CE2' },
+      { value: 'CM1', label: 'CM1' },
+      { value: 'CM2', label: 'CM2' },
+    ],
+    COLLEGE: [
+      { value: 'SIXIEME', label: '6e' },
+      { value: 'CINQUIEME', label: '5e' },
+      { value: 'QUATRIEME', label: '4e' },
+      { value: 'TROISIEME', label: '3e' },
+    ],
+    LYCEE: [
+      { value: 'SECONDE', label: '2nde' },
+      { value: 'PREMIERE', label: '1ère' },
+      { value: 'TERMINALE', label: 'Terminale' },
+    ],
+  };
+
+codes: { value: string; label: string }[] = [];
+
+onLevelChange() {
+  this.form.code = '';
+  this.codes = this.form.level ? (this.codesByLevel[this.form.level] ?? []) : [];
+}
+
 
   // --- Filters
   private selectedYearId$ = new BehaviorSubject<number | undefined>(undefined);

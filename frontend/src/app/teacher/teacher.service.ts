@@ -10,6 +10,16 @@ export type TeacherClassLite = {
   level: string;
   studentsCount?: number;
 };
+export interface SchoolYear {
+  id: number;
+  label: string;
+  isActive: boolean;
+}
+export interface Teacher {
+  id: number;
+  fullName: string;
+  email: string;
+}
 
 export type StudentLite = {
   id: number;
@@ -29,6 +39,15 @@ export interface AdminUserRow {
 export class TeacherService {
   constructor(private http: HttpClient) {}
   private readonly API_URL = environment.apiUrl;
+
+    getSchoolYears() {
+      return this.http.get<SchoolYear>(`${this.API_URL}/teachers/school-year/active`);
+    }
+  
+
+      getMe() {
+      return this.http.get<Teacher>(`${this.API_URL}/teachers/me`);
+    }
 
   getDashboard() {
     return this.http.get<any>(`${this.API_URL}/teachers/dashboard`);

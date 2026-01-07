@@ -6,7 +6,7 @@
     "dev:backend": "npm --prefix backend run start:dev",
     "dev:frontend": "npm --prefix frontend run start",
     "build:backend": "npm --prefix backend run build",
-    "build:frontend": "npm --prefix frontend run build",
+    "build:frontend": "npm --prefix frontend ng build --configuration production",
     "start:backend": "npm --prefix backend run start:prod"
   }
 }

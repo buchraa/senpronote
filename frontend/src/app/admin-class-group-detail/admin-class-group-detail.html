@@ -45,6 +45,86 @@
       </div>
     </div>
 
+    <!-- SUBJECTS / ASSIGNMENTS -->
+<div class="bg-white rounded shadow p-4 space-y-3 mt-4">
+  <h2 class="font-semibold">Matières (par enseignant)</h2>
+
+  <div *ngIf="vm.subjectsState.loading" class="text-sm text-gray-500">Chargement matières...</div>
+  <div *ngIf="vm.subjectsState.error" class="text-sm text-red-600">{{ vm.subjectsState.error }}</div>
+
+  <!-- assign UI -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3" *ngIf="!vm.subjectsState.loading">
+    <div class="space-y-1">
+      <div class="text-xs text-gray-600">Enseignant</div>
+      <select class="border rounded px-3 py-2 w-full" [(ngModel)]="selectedTeacherId">
+        <option [ngValue]="null">-- Choisir --</option>
+        <option *ngFor="let t of vm.teachersState.teachers; trackBy: trackById" [ngValue]="t.id">
+          {{ t.fullName }}
+        </option>
+      </select>
+    </div>
+
+    <div class="space-y-2">
+      <div class="text-xs text-gray-600">Matières</div>
+
+      <div class="border rounded p-2 max-h-40 overflow-auto bg-gray-50">
+        <label *ngFor="let s of vm.subjectsState.subjects; trackBy: trackById" class="flex items-center gap-2 text-sm py-1">
+          <input
+            type="checkbox"
+            [checked]="selectedSubjectIds.includes(s.id)"
+            (change)="toggleSubject(s.id, $any($event.target).checked)"
+          />
+          <span>{{ s.name }}</span>
+        </label>
+      </div>
+
+      <div class="flex justify-end">
+        <button
+          class="px-3 py-2 rounded bg-indigo-600 text-white disabled:opacity-50"
+          [disabled]="!selectedTeacherId || !selectedSubjectIds.length"
+          (click)="assignSubjects()"
+        >
+          Affecter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- list assignments -->
+  <div class="pt-2 border-t">
+    <div *ngIf="vm.assignmentsState.loading" class="text-sm text-gray-500">Chargement affectations...</div>
+    <div *ngIf="vm.assignmentsState.error" class="text-sm text-red-600">{{ vm.assignmentsState.error }}</div>
+
+    <div *ngIf="!vm.assignmentsState.loading && vm.assignmentsState.rows.length; else noAssign">
+      <div *ngFor="let row of vm.assignmentsState.rows" class="py-2 border-b">
+        <div class="font-medium">{{ row.teacherName }}</div>
+
+        <div class="flex flex-wrap gap-2 mt-2">
+          <span
+            *ngFor="let sub of row.subjects"
+            class="inline-flex items-center gap-1 px-2 py-1 rounded bg-gray-100 text-sm"
+          >
+            {{ sub.name }}
+            <button
+              type="button"
+              class="text-red-600 hover:underline"
+              (click)="removeSubject(row.teacherId, sub.id)"
+              title="Retirer"
+            >
+              ×
+            </button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noAssign>
+      <div class="text-sm text-gray-500">Aucune matière affectée.</div>
+    </ng-template>
+  </div>
+</div>
+
+
     <!-- SEARCH STUDENTS -->
     <div class="bg-white rounded shadow p-4 space-y-2 mt-4">
       <h2 class="font-semibold">Élèves</h2>

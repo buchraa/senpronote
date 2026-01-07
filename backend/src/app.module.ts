@@ -25,9 +25,12 @@ import { StaffModule } from './staff/staff.module';
 import { EnrollmentModule } from './enrollment/enrollment.module';
 import { MailModule } from './mail/mail.module';
 import { ScheduleModule } from '@nestjs/schedule';
+import { EvaluationsModule } from './evaluations/evaluations.module';
+import { GradesModule } from './grades/grades.module';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
-    providers: [
+  providers: [
     // Optionnel : tu peux mettre RolesGuard en global ici
     // {
     //   provide: APP_GUARD,
@@ -35,23 +38,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     // },
   ],
   imports: [
-    // Permet d'utiliser process.env partout
-    SubjectsModule,
-
-    EnrollmentModule,
-    StaffModule,
-    ClassesModule,
-    MeModule,
-    ClassesModule,
-    TeachersModule,
-    ParentsModule,
-    StudentsModule,
-    BillingModule,
-    PaymentsModule,
-    UsersModule,
-    AuthModule,
-    AdminModule,
-    ScheduleModule.forRoot(),
+      ScheduleModule.forRoot(),
     ConfigModule.forRoot({
       isGlobal: true,
     }),
@@ -65,30 +52,37 @@ import { ScheduleModule } from '@nestjs/schedule';
         username: process.env.DB_USER,
         password: process.env.DB_PASSWORD || undefined,
         database: process.env.DB_NAME,
-       autoLoadEntities: true, 
+        autoLoadEntities: true,
         synchronize: true, // OK en DEV, à mettre à false en prod
         logging: true,
       }),
     }),
-
-    FamilyBillingModule,
-
-    BillingModule,
-
-    UsersModule,
-
-    AdminModule,
-
     SubjectsModule,
-
-    ClassesModule,
-
-    TeachersModule,
-
+    EnrollmentModule,
     StaffModule,
-    ParentsModule
-
-    // Tu ajouteras tes modules métier ici (ParentsModule, StudentsModule, etc.)
+    ClassesModule,
+    MeModule,
+    ClassesModule,
+    TeachersModule,
+    ParentsModule,
+    StudentsModule,
+    BillingModule,
+    PaymentsModule,
+    UsersModule,
+    AuthModule,
+    AdminModule,
+    FamilyBillingModule,
+    BillingModule,
+    UsersModule,
+    AdminModule,
+    SubjectsModule,
+    ClassesModule,
+    TeachersModule,
+    StaffModule,
+    ParentsModule,
+    EvaluationsModule,
+    GradesModule,
+    ReportsModule,   
   ],
 })
-export class AppModule {}
+export class AppModule { }

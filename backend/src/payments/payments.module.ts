@@ -24,9 +24,12 @@ import { Staff } from 'src/staff/entities/staff.entity';
 import { Subject } from 'rxjs';
 import { ClassGroup } from 'src/classes/entities/class-group.entity';
 import { MailService } from 'src/mail/mail.service';
+import { Evaluation } from 'src/evaluations/entities/evaluation.entity';
+import { Grade } from 'src/grades/entities/grade.entity';
+import { TeachingAssignment } from 'src/teachers/entities/teaching-assignment.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([EnrollmentRequest, EnrollmentChild, User,Payment, Parent, FamilyBilling, SchoolYear, Student, User, Parent, Teacher, Staff, Subject, ClassGroup])],
+  imports: [TypeOrmModule.forFeature([TeachingAssignment, Grade, EnrollmentRequest, Evaluation, EnrollmentChild, User,Payment, Parent, FamilyBilling, SchoolYear, Student, User, Parent, Teacher, Staff, Subject, ClassGroup])],
   controllers: [PaymentsController],
   providers: [MailService, PaymentsService, EnrollmentService, AuthService, SchoolYearService, UsersService, JwtService, TeachersService, ParentsService, StaffService],
   exports: [PaymentsService],

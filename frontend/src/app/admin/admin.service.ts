@@ -1,14 +1,23 @@
 // src/app/admin/admin.service.ts
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { CreateSubjectDto, SubjectDto, UpdateSubjectDto } from './subject.models';
 
 
 export type Role = 'ADMIN' | 'STAFF' | 'TEACHER' | 'PARENT' | 'BENEVOL';
 export type ProfileType = 'PARENT' | 'TEACHER' | 'STAFF' | 'BENEVOL' | null;
 export type CreateUserRole = 'PARENT' | 'TEACHER' | 'STAFF' | 'BENEVOL';
 export type CreateKind = 'PARENT' | 'STAFF' | 'TEACHER' | 'BENEVOL';
+
+export type SubjectLite = { id: number; name: string };
+
+export type TeacherSubjectsRow = {
+  teacherId: number;
+  teacherName: string;
+  subjects: SubjectLite[];
+};
 
 export interface SchoolYear {
   id: number;
@@ -143,22 +152,7 @@ export class AdminService {
     }
   }
 
-  // SUBJECTS
-  getSubjects(): Observable<SubjectClass[]> {
-    return this.http.get<SubjectClass[]>(`${this.API_URL}/subjects`);
-  }
 
-  createSubject(payload: Partial<SubjectClass>): Observable<SubjectClass> {
-    return this.http.post<SubjectClass>(`${this.API_URL}/subjects`, payload);
-  }
-
-  updateSubject(id: number, payload: Partial<SubjectClass>): Observable<SubjectClass> {
-    return this.http.patch<SubjectClass>(`${this.API_URL}/subjects/${id}`, payload);
-  }
-
-  deleteSubject(id: number) {
-    return this.http.delete(`${this.API_URL}/subjects/${id}`);
-  }
 
 
   updateClassGroup(id: number, payload: Partial<ClassGroup>): Observable<ClassGroup> {
@@ -306,5 +300,61 @@ assignEnrollmentChildToGroup(childId: number, groupId: number) {
   );
 }
 
+listSubjects() {
+  return this.http.get<SubjectLite[]>(`${this.API_URL}/admin/subjects`);
+}
+
+// GET /admin/class-groups/:id/subjects/assignments?schoolYearId=...
+getClassGroupSubjectAssignments(groupId: number, schoolYearId?: number) {
+  const params: any = {};
+  if (schoolYearId) params.schoolYearId = schoolYearId;
+  return this.http.get<TeacherSubjectsRow[]>(
+    `${this.API_URL}/teachers/${groupId}/subjects/assignments`,
+    { params }
+  );
+}
+
+// POST /admin/class-groups/:id/subjects/assign
+assignSubjectsToTeacherInClass(
+  groupId: number,
+  payload: { teacherId: number; subjectIds: number[]; schoolYearId?: number }
+) {
+  return this.http.post<TeacherSubjectsRow[]>(
+    `${this.API_URL}/teachers/${groupId}/subjects/assign`,
+    payload
+  );
+}
+
+// DELETE /admin/class-groups/:id/subjects/assign  (body obligatoire)
+removeSubjectAssignmentFromTeacher(
+  groupId: number,
+  payload: { teacherId: number; subjectId: number; schoolYearId?: number }
+) {
+  return this.http.request<TeacherSubjectsRow[]>(
+    'DELETE',
+    `${this.API_URL}/teachers/${groupId}/subjects/assign`,
+    { body: payload }
+  );
+}
+  listSubject(schoolYearId: number): Observable<SubjectDto[]> {
+    const params = new HttpParams().set('schoolYearId', String(schoolYearId));
+    return this.http.get<SubjectDto[]>(`${this.API_URL}/subjects`, { params });
+  }
+
+  createSubject(dto: CreateSubjectDto): Observable<SubjectDto> {
+    return this.http.post<SubjectDto>(`${this.API_URL}/subjects`, dto);
+  }
+
+  updateSubject(id: number, dto: UpdateSubjectDto): Observable<SubjectDto> {
+    return this.http.patch<SubjectDto>(`${this.API_URL}/subjects/${id}`, dto);
+  }
+
+  remove(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.API_URL}/subjects/${id}`);
+  }
+
+  removeSubject(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.API_URL}/subjects/${id}`);
+  }
 
 }

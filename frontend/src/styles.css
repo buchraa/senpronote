@@ -7,7 +7,7 @@
 @tailwind utilities;
 
 
-/* Background global */
+/*Background global */
 .app-bg {
   min-height: 100vh;
   background-image: url('/assets/backgrounds/bg-login.png');

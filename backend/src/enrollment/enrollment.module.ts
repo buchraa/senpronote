@@ -17,6 +17,7 @@ import { SchoolYearService } from 'src/schoolYear/schoolYear.service';
 import { SchoolYearController } from './schoolYear.controller';
 import { ClassGroup } from 'src/classes/entities/class-group.entity';
 import { ClassesModule } from 'src/classes/classes.module';
+import { PublicReferentialController } from './referential.controller';
 
 @Module({
 imports: [
@@ -24,7 +25,7 @@ imports: [
   StudentsModule, ParentsModule, AuthModule, UsersModule, ClassesModule, EnrollmentModule // ✅ récupère StudentRepository via exports
 ],
   providers: [EnrollmentService, SchoolYearService],
-  controllers: [EnrollmentController, SchoolYearController],
+  controllers: [EnrollmentController, SchoolYearController, PublicReferentialController],
 })
 export class EnrollmentModule {}
 

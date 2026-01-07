@@ -4,7 +4,7 @@
   <div class="flex items-center justify-between">
     <div>
       <h1 class="text-xl font-semibold">Classes & Groupes</h1>
-      <a routerLink="/admin/school-years" class="text-sm text-indigo-600 hover:underline">Gérer les années</a>
+      <a routerLink="/admin/school-years" class="text-sm text-indigo-600 hover:underline">Gérer les années scolaires</a>
     </div>
 
     <button type="button" (click)="refresh()"
@@ -33,19 +33,28 @@
       </select>
     </div>
 
-    <div>
-      <label class="block text-sm text-gray-600">Code</label>
-      <input class="w-full border rounded px-3 py-2"
-             [(ngModel)]="form.code"
-             placeholder="TA-1" />
-    </div>
+<div>
+  <label class="block text-sm text-gray-600">Cycle</label>
+  <select class="w-full border rounded px-3 py-2"
+          [(ngModel)]="form.level"
+          name="level"
+          (ngModelChange)="onLevelChange()">
+    <option value="">Choisir un cycle</option>
+    <option *ngFor="let l of levels" [value]="l.value">{{ l.label }}</option>
+  </select>
+</div>
 
-    <div>
-      <label class="block text-sm text-gray-600">Niveau</label>
-      <input class="w-full border rounded px-3 py-2"
-             [(ngModel)]="form.level"
-             placeholder="Débutant / CE1..." />
-    </div>
+<!-- Code (classe) -->
+<div>
+  <label class="block text-sm text-gray-600">Classe</label>
+  <select class="w-full border rounded px-3 py-2"
+          [(ngModel)]="form.code"
+          name="code"
+          [disabled]="!form.level">
+    <option value="">Choisir une classe</option>
+    <option *ngFor="let c of codes" [value]="c.value">{{ c.label }}</option>
+  </select>
+</div>
 
     <div>
       <label class="block text-sm text-gray-600">Max étudiants</label>

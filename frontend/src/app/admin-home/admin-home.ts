@@ -89,9 +89,11 @@ this.userEmail = this.user?.email ?? '';
   // menu staff + "admin pages" réutilisées
   menu: MenuItem[] = [
     { label: 'Accueil', to: ['/admin'] },
-  { label: 'Inscriptions', to: ['/admin/enrollments'] },
+    { label: 'Inscriptions', to: ['/admin/enrollments'] },
     { label: 'Utilisateurs', to: ['/admin/users'] },
     { label: 'Classes', to: ['/admin/classes-subjects'] },
+    { label: 'Matières', to: ['/admin/subjects'] },
+
 
   ];
  logout() {

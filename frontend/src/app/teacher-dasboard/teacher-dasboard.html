@@ -1,61 +1,224 @@
-      <!-- HEADER -->
- <header class="w-full bg-slate-900 text-white">
-      <div class="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between">         
-         <div class="font-semibold">Daaray Paris</div>
-        <ng-container *ngIf="currentUser$ | async as user">
-          <div class="text-sm flex items-center gap-3 text-gray-600">
-            {{ user?.user?.email }}  
-            <button (click)="logout()" 
-              class="px-3 py-1 rounded bg-gray-200 hover:bg-gray-300 text-xs">
-              Déconnexion
-            </button>
-          </div>
-          </ng-container>
-        </div>
-      </header>
-<div class="max-w-5xl mx-auto mt-4 p-6 space-y-6 card">
-  <h1 class="text-2xl font-bold">Mes classes</h1>
+<div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">Espace enseignant</h1>
+      <p class="text-sm text-slate-600 mt-1">Gestion des évaluations et saisie des notes.</p>
+    </div>
 
-  <ng-container *ngIf="vm$ | async as vm">
-    <!-- Loading / error classes -->
-    <div *ngIf="vm.classesState.loading" class="text-gray-500">Chargement…</div>
-    <div *ngIf="vm.classesState.error" class="text-red-600">{{ vm.classesState.error }}</div>
-
-    <!-- Liste des classes -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" *ngIf="!vm.classesState.loading">
-      <button
-        *ngFor="let c of vm.classesState.classes; trackBy: trackById"
-        (click)="selectClass(c.id)"
-        class="text-left bg-white rounded shadow p-4 hover:shadow-md border"
-        [class.border-indigo-500]="vm.selectedId === c.id"
-      >
-        <div class="flex items-center justify-between">
-          <div class="font-semibold">{{ c.label }} <span class="text-gray-500">({{ c.code }})</span></div>
-          <div class="text-xs text-gray-500">{{ c.level }}</div>
-        </div>
-        <div class="text-sm text-gray-600 mt-2">
-          Élèves : <strong>{{ c.studentsCount ?? '—' }}</strong>
-        </div>
-        <div class="text-xs text-indigo-600 mt-3">Voir les élèves →</div>
+    <div class="flex gap-2">
+      <button type="button" class="btn-secondary" (click)="refresh()">
+        Rafraîchir
+      </button>
+      <button type="button" class="btn-primary" (click)="openCreateEvaluation()">
+        + Nouvelle évaluation
       </button>
     </div>
+  </div>
 
-    <!-- Élèves de la classe sélectionnée -->
-    <div class="bg-white rounded shadow p-4" *ngIf="vm.selectedId">
-      <h2 class="font-semibold mb-3">Élèves de la classe</h2>
+  <ng-container *ngIf="vm$ | async as vm">
+    <!-- Filters card -->
+    <div class="bg-white/80 backdrop-blur border border-slate-200 shadow-sm rounded-2xl p-4 sm:p-5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600">Classe</label>
+          <select
+            class="input mt-1"
+            [(ngModel)]="selectedClassGroupId"
+            (ngModelChange)="onFiltersChange($event)"
+          >
+            <option [ngValue]="null">Choisir une classe</option>
+            <option *ngFor="let c of vm.classes" [ngValue]="c.classGroupId">
+              {{ c.level }} {{ c.label ? '— ' + c.label : '' }}
+            </option>
+          </select>
+        </div>
 
-      <div *ngIf="vm.studentsState.loading" class="text-gray-500">Chargement élèves…</div>
-      <div *ngIf="vm.studentsState.error" class="text-red-600">{{ vm.studentsState.error }}</div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600">Matière</label>
+          <select
+            class="input mt-1"
+            [(ngModel)]="selectedSubjectId"
+            [disabled]="!selectedClassGroupId"
+            (ngModelChange)="onSubjectChange($event)"
+          >
+            <option [ngValue]="null">Choisir une matière</option>
+            <option *ngFor="let s of vm.subjects" [ngValue]="s.id">
+              {{ s.name }} <span *ngIf="s.name">({{ s.name }})</span>
+            </option>
+          </select>
+          <p class="text-xs text-slate-500 mt-1" *ngIf="!selectedClassGroupId">
+            Sélectionne d’abord une classe.
+          </p>
+        </div>
 
-      <ul *ngIf="!vm.studentsState.loading && !vm.studentsState.error" class="divide-y">
-        <li *ngFor="let s of vm.studentsState.students; trackBy: trackById" class="py-2 flex justify-between">
-          <span>{{ s.fullName }}</span>
-          <span class="text-gray-500 text-sm">{{ s.studentRef }}</span>
-        </li>
-        <li *ngIf="vm.studentsState.students.length === 0" class="py-2 text-gray-500">
-          Aucun élève trouvé.
-        </li>
-      </ul>
+        <div>
+          <label class="block text-xs font-medium text-slate-600">Trimestre</label>
+          <select
+            class="input mt-1"
+            [(ngModel)]="selectedTrimester"
+            (ngModelChange)="onTrimestreChange($event)"
+          >
+            <option [ngValue]="1">Trimestre 1</option>
+            <option [ngValue]="2">Trimestre 2</option>
+            <option [ngValue]="3">Trimestre 3</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="vm.error" class="rounded-xl bg-red-50 border border-red-200 p-3 text-red-700 text-sm">
+      {{ vm.error }}
+    </div>
+
+    <!-- Table card -->
+    <div class="bg-white/80 backdrop-blur border border-slate-200 shadow-sm rounded-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <div class="font-semibold text-slate-900">Évaluations</div>
+          <div class="text-xs text-slate-500">
+            {{ vm.evaluations?.length || 0 }} élément(s)
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn-secondary"
+          [disabled]="!selectedClassGroupId || !selectedSubjectId"
+          (click)="openCreateEvaluation()"
+          title="Choisis une classe et une matière"
+        >
+          + Ajouter
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="vm.loading" class="p-6">
+        <div class="animate-pulse space-y-3">
+          <div class="h-4 bg-slate-200 rounded w-1/3"></div>
+          <div class="h-10 bg-slate-200 rounded"></div>
+          <div class="h-10 bg-slate-200 rounded"></div>
+          <div class="h-10 bg-slate-200 rounded"></div>
+        </div>
+      </div>
+
+      <!-- Empty -->
+      <div *ngIf="!vm.loading && (!vm.evaluations || vm.evaluations.length === 0)" class="p-8 text-center">
+        <div class="text-slate-900 font-semibold">Aucune évaluation</div>
+        <div class="text-sm text-slate-600 mt-1">
+          Sélectionne une classe et une matière, puis crée une évaluation.
+        </div>
+        <div class="mt-4">
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="!selectedClassGroupId || !selectedSubjectId"
+            (click)="openCreateEvaluation()"
+          >
+            + Nouvelle évaluation
+          </button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div *ngIf="!vm.loading && vm.evaluations?.length" class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200">
+            <tr class="text-left text-slate-600">
+              <th class="px-4 py-3 font-medium">Titre</th>
+              <th class="px-4 py-3 font-medium">Date</th>
+              <th class="px-4 py-3 font-medium">Type</th>
+              <th class="px-4 py-3 font-medium text-right">Sur</th>
+              <th class="px-4 py-3 font-medium text-right">Action</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-200">
+            <tr *ngFor="let e of vm.evaluations" class="hover:bg-slate-50">
+              <td class="px-4 py-3">
+                <div class="font-semibold text-slate-900">{{ e.title }}</div>
+                <div class="text-xs text-slate-500">
+                  Trim. {{ e.trimester }} • {{ e.subject?.name || 'Matière' }}
+                </div>
+              </td>
+
+              <td class="px-4 py-3 text-slate-700">
+                {{ e.date ? (e.date | date:'dd/MM/yyyy') : '—' }}
+              </td>
+
+              <td class="px-4 py-3">
+                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs bg-slate-100 text-slate-700">
+                  {{ e.type || '—' }}
+                </span>
+              </td>
+
+              <td class="px-4 py-3 text-right text-slate-700">
+                {{ e.maxScore ?? 20 }}
+              </td>
+
+              <td class="px-4 py-3 text-right">
+                <button type="button" class="btn-primary" (click)="openGrades(e.id)">
+                  Saisir notes
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </ng-container>
+</div>
+<div *ngIf="createEvalOpen" class="mt-4 p-4 bg-white/80 rounded-xl border border-slate-200 space-y-3">
+  <div class="flex items-center justify-between">
+    <div class="font-semibold text-slate-900">Créer une évaluation</div>
+    <button class="btn-secondary" type="button" (click)="closeCreateEvaluation()">Fermer</button>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <label class="text-sm">
+      Titre
+      <input class="w-full border rounded px-2 py-2"
+             [(ngModel)]="newEvalTitle"
+             placeholder="Ex: Contrôle chapitre 1" />
+    </label>
+
+    <label class="text-sm">
+      Type
+      <select class="w-full border rounded px-2 py-2" [(ngModel)]="newEvalType">
+        <option value="CONTROL">Contrôle</option>
+        <option value="EXAM">Examen</option>
+        <option value="HOMEWORK">Devoir</option>
+      </select>
+    </label>
+
+    <label class="text-sm">
+      Trimestre
+      <select class="w-full border rounded px-2 py-2" [(ngModel)]="newEvalTrimester">
+        <option [ngValue]="1">Trimestre 1</option>
+        <option [ngValue]="2">Trimestre 2</option>
+        <option [ngValue]="3">Trimestre 3</option>
+      </select>
+    </label>
+
+    <label class="text-sm">
+      Note /20 (max)
+      <input type="number" class="w-full border rounded px-2 py-2"
+             [(ngModel)]="newEvalMaxScore" />
+    </label>
+
+    <label class="text-sm md:col-span-2">
+      Date
+      <input type="date" class="w-full border rounded px-2 py-2"
+             [(ngModel)]="newEvalDate" />
+    </label>
+  </div>
+
+  <div class="flex justify-end gap-2">
+    <button class="btn-secondary" type="button" (click)="closeCreateEvaluation()">Annuler</button>
+    <button class="btn-primary" type="button" (click)="createEvaluation()"
+            [disabled]="!newEvalTitle?.trim()">
+      Créer
+    </button>
+  </div>
 </div>

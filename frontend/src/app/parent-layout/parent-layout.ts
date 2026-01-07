@@ -40,14 +40,14 @@ imports: [RouterModule, CommonModule,],
       </header>
 
       <!-- CONTENT -->
-      <main class="max-w-7xl mx-auto px-4 py-6">
+      <main class="w-full mx-auto app-bg">
         <router-outlet></router-outlet>
       </main>
 
   `
 })
 export class ParentLayout {
-  parentName = "Parent";
+parentName = "Parent";
 private svc = inject(ParentService);
     // trigger reload
   private reload = signal(0);

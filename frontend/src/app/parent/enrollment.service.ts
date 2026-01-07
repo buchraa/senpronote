@@ -41,6 +41,7 @@ export interface EnrollmentCurrent {
   children: FormEnrollmentChild[];
   createdAt?: string;
   updatedAt?: string;
+  childrenCount?: number;
 }
 
 export interface ParentEnrollmentItem {

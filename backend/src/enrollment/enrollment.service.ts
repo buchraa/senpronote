@@ -113,19 +113,31 @@ if (!year) {
   }
 
   // -------- PARENT : CHARGER DEMANDE
-  async getCurrentEnrollment(parentId: number) {
+async getCurrentEnrollment(parentId: number) {
 const year = await this.svc.getActiveYear();
 if (!year) {
   throw new BadRequestException('Aucune année scolaire active');
 }
 
-    return this.enrollmentRepo.findOne({
+
+    const enrollment = await  this.enrollmentRepo.findOne({
       where: {
         parent: { id: parentId },
         schoolYear: { id: year.id },
       },
       relations: ['children', 'children.existingStudent'],
     });
+
+    if (!enrollment) return null;
+
+    return {
+      id: enrollment.id,
+      status: enrollment.status,
+      childrenCount: enrollment.children?.length ?? 0,
+      createdAt: enrollment.createdAt,
+      children: enrollment.children,
+
+    }
   }
 
 // -------- PARENT : CRÉER brouillon si inexistant

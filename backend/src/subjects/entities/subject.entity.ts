@@ -1,14 +1,28 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToMany } from 'typeorm';
-import { Teacher } from '../../teachers/entities/teacher.entity';
+import { SchoolYear } from 'src/schoolYear/entities/school-year.entity';
+import { Teacher } from 'src/teachers/entities/teacher.entity';
+import { Entity, PrimaryGeneratedColumn, Column, Index, ManyToOne, ManyToMany } from 'typeorm';
 
 @Entity()
 export class Subject {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ unique: true })
-  name: string; // ex: Mathématiques, Arabe, Coran, Français...
+  @Column()
+  @Index()
+  name: string;
 
-  @ManyToMany(() => Teacher, (teacher) => teacher.subjects)
+  @Column({ nullable: true })
+  code?: string;
+
+  @Column({ type: 'float', default: 1 })
+  coefficient: number;
+
+  @Column({ default: true })
+  isActive: boolean;
+
+  @ManyToOne(() => SchoolYear, { eager: true, onDelete: 'CASCADE' })
+  schoolYear: SchoolYear;
+
+   @ManyToMany(() => Teacher, (t) => t.subjects)
   teachers: Teacher[];
 }

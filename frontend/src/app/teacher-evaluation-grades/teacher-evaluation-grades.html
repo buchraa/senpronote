@@ -1,0 +1,89 @@
+<div class="bg-gray-100 min-h-screen">
+
+<div class="max-w-6xl mx-auto space-y-6 p-4" *ngIf="vm$ | async as vm">
+
+  <div class="flex items-center justify-between gap-3">
+    <div>
+      <a routerLink="/teacher/dashboard" class="text-xs text-indigo-600 hover:underline">← Retour enseignant</a>
+      <h1 class="text-xl font-semibold text-gray-900 mt-1">Saisie des notes</h1>
+      <p class="text-xs text-gray-500">Évaluation #{{ vm.evaluationId }}</p>
+    </div>
+
+    <div class="flex gap-2">
+      <button
+        type="button"
+        class="px-3 py-2 rounded bg-gray-200 text-gray-800 text-sm hover:bg-gray-300"
+        (click)="refresh()"
+      >
+        Rafraîchir
+      </button>
+
+      <button
+        type="button"
+        class="px-4 py-2 rounded bg-indigo-600 text-white text-sm hover:bg-indigo-500 disabled:opacity-50"
+        [disabled]="vm.saving || vm.loading"
+        (click)="saveAll(vm.rows, vm.evaluationId)"
+      >
+        {{ vm.saving ? 'Enregistrement…' : 'Enregistrer (bulk)' }}
+      </button>
+    </div>
+  </div>
+
+  @if (vm.loading) { <div class="text-sm text-gray-500">Chargement…</div> }
+  @if (vm.error) { <div class="text-sm text-red-600">{{ vm.error }}</div> }
+
+  @if (vm.saveOk) {
+    <div class="text-sm bg-green-50 border border-green-200 text-green-800 rounded p-3">
+      ✅ Notes enregistrées.
+    </div>
+  }
+  @if (vm.saveError) {
+    <div class="text-sm bg-red-50 border border-red-200 text-red-800 rounded p-3">
+      ❌ {{ vm.saveError }}
+    </div>
+  }
+
+  <div class="bg-white rounded shadow p-4">
+    <input
+      class="w-full border rounded px-3 py-2 text-sm"
+      placeholder="Rechercher élève (nom / ref)…"
+      [ngModel]="search"
+      (ngModelChange)="setSearch($event)"
+    />
+  </div>
+
+  <div class="bg-white rounded shadow overflow-hidden">
+    <table class="min-w-full text-sm">
+      <thead class="bg-gray-50 border-b">
+        <tr>
+          <th class="px-4 py-2 text-left">Élève</th>
+          <th class="px-4 py-2 text-left">Réf</th>
+          <th class="px-4 py-2 text-right">Note</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (r of vm.filtered; track r.studentId) {
+          <tr class="border-b hover:bg-gray-50">
+            <td class="px-4 py-2">{{ r.fullName }}</td>
+            <td class="px-4 py-2 text-xs text-gray-500">{{ r.studentRef || '—' }}</td>
+            <td class="px-4 py-2 text-right">
+              <input
+                class="w-24 border rounded px-2 py-1 text-sm text-right"
+                type="number"
+                min="0"
+                step="0.5"
+                [(ngModel)]="r.score"
+                [disabled]="vm.saving"
+              />
+            </td>
+          </tr>
+        }
+        @if (!vm.filtered.length && !vm.loading) {
+          <tr><td colspan="3" class="px-4 py-8 text-center text-gray-500">Aucun élève.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>

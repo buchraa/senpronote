@@ -10,6 +10,7 @@ import { AdminClassGroupDetail } from '../admin-class-group-detail/admin-class-g
 import { AdminEnrollmentDetail } from '../admin-enrollment-detail/admin-enrollment-detail';
 import { AdminUserDetail } from '../admin-user-detail/admin-user-detail';
 import { AdminSchoolYear } from '../admin-school-year/admin-school-year';
+import { AdminSubjects } from '../admin-subjects/admin-subjects';
 
 export const routes: Routes = [
     {
@@ -48,7 +49,8 @@ export const routes: Routes = [
                         {
                 path: 'enrollment/:id',
                 component: AdminEnrollmentDetail
-            }
+            },
+            { path: 'subjects', component: AdminSubjects }
         ]
     },
 

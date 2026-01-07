@@ -1,0 +1,87 @@
+<div class="bg-gray-100 min-h-screen">
+<div class="max-w-6xl mx-auto space-y-6 p-4" *ngIf="vm$ | async as vm">
+
+  <div class="flex items-center justify-between gap-3">
+    <div>
+      <a routerLink="/teacher/dashboard" class="text-xs text-indigo-600 hover:underline">← Retour enseignant</a>
+      <h1 class="text-xl font-semibold text-gray-900 mt-1">Bulletins (MVP)</h1>
+      <p class="text-xs text-gray-500">Moyennes par matière + moyenne générale.</p>
+    </div>
+
+    <button
+      class="px-3 py-2 rounded bg-gray-200 text-gray-800 text-sm hover:bg-gray-300"
+      type="button"
+      (click)="refresh()"
+    >
+      Rafraîchir
+    </button>
+  </div>
+
+  @if (vm.loading) { <div class="text-sm text-gray-500">Chargement…</div> }
+  @if (vm.error) { <div class="text-sm text-red-600">{{ vm.error }}</div> }
+
+  <div class="bg-white rounded shadow p-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+    <label class="text-xs text-gray-600">
+      Classe
+      <select class="w-full border rounded px-2 py-2 text-sm bg-white"
+              [(ngModel)]="selectedClassGroupId"
+              (ngModelChange)="onFiltersChange()">
+        <option *ngFor="let c of vm.classes; trackBy: trackById" [ngValue]="c.id">{{ c.label }}</option>
+      </select>
+    </label>
+
+    <label class="text-xs text-gray-600">
+      Trimestre
+      <select class="w-full border rounded px-2 py-2 text-sm bg-white"
+              [(ngModel)]="termId"
+              (ngModelChange)="onFiltersChange()">
+        <option [ngValue]="1">Trimestre 1</option>
+        <option [ngValue]="2">Trimestre 2</option>
+        <option [ngValue]="3">Trimestre 3</option>
+      </select>
+    </label>
+  </div>
+
+  @if (!vm.loading && !vm.rows.length) {
+    <div class="text-sm text-gray-500">Aucune donnée de bulletin.</div>
+  }
+
+  @if (!vm.loading && vm.rows.length) {
+    <div class="bg-white rounded shadow overflow-hidden">
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50 border-b">
+          <tr>
+            <th class="px-4 py-2 text-left">Élève</th>
+            <th class="px-4 py-2 text-left">Détails matières</th>
+            <th class="px-4 py-2 text-right">Moy. générale</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (r of vm.rows; track r.studentId) {
+            <tr class="border-b align-top">
+              <td class="px-4 py-3">
+                <div class="font-medium">{{ r.fullName }}</div>
+                <div class="text-xs text-gray-500">{{ r.studentRef || '—' }}</div>
+              </td>
+
+              <td class="px-4 py-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  <div *ngFor="let s of r.subjects">
+                    <div class="text-xs text-gray-500">{{ s.subject }}</div>
+                    <div class="font-medium">{{ fmt(s.average) }}</div>
+                  </div>
+                </div>
+              </td>
+
+              <td class="px-4 py-3 text-right font-semibold">
+                {{ fmt(r.overall) }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+</div>

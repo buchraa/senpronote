@@ -25,6 +25,8 @@ imports: [CommonModule, FormsModule, RouterModule],
 export class AdminClassGroupDetail {
 private admin = inject(AdminService);
   private route = inject(ActivatedRoute);
+  activeYear$ = this.admin.getSchoolYears().pipe(shareReplay(1));
+ schoolYearId: number = 0;
 
   // --- source groupId
   private groupId$ = this.route.paramMap.pipe(
@@ -39,10 +41,78 @@ private admin = inject(AdminService);
   selectedTeacherId: number | null = null;
   studentSearch = '';
 
+  selectedSubjectIds: number[] = [];
+
   // --- events (actions)
   private addTeacherClick$ = new Subject<void>();
   private addStudentClick$ = new Subject<StudentLite>();
   private removeStudentClick$ = new Subject<number>();
+
+  // --- subjects list
+subjectsState$ = this.refresh$.pipe(
+    switchMap(() =>
+      this.activeYear$.pipe(
+        tap((year) => {
+ this.schoolYearId = year.id;
+        }),
+        switchMap((year) =>        
+
+          this.admin.listSubject(year.id).pipe(
+            map((subjects) => ({             
+              loading: false,
+              subjects,
+              error: null as string | null})),
+            catchError((e) =>
+              of({
+                loading: false,
+                subjects: [] as any[],
+                error: e?.error?.message || 'Erreur chargement matières',
+                } )
+            )
+          )
+        ),
+      )
+    ),
+    shareReplay(1)
+  );
+
+/*
+  vm$ = this.refresh$.pipe(
+    switchMap(() =>
+      this.activeYear$.pipe(
+        switchMap((year) =>
+          this.admin.listSubject(year.id).pipe(
+            map((subjects) => ({
+              loading: false,
+              subjects,
+              error: null as string | null})),
+            catchError((e) =>
+              of({
+                loading: false,
+                subjects: [] as any[],
+                error: e?.error?.message || 'Erreur chargement matières',
+                } )
+            )
+          )
+        ),
+      )
+    ),
+    shareReplay(1)
+  );*/
+
+// --- assignments (classe -> prof -> matières)
+assignmentsState$ = combineLatest([this.groupId$, this.refresh$]).pipe(
+  switchMap(([groupId]) =>
+    this.admin.getClassGroupSubjectAssignments(groupId).pipe(
+      map((rows) => ({ loading: false, rows, error: null as string | null })),
+      startWith({ loading: true, rows: [] as any[], error: null as string | null }),
+      catchError(e =>
+        of({ loading: false, rows: [] as any[], error: e?.error?.message || 'Erreur chargement affectations matières' })
+      )
+    )
+  ),
+  shareReplay(1)
+);
 
   // --- group load
   groupState$ = combineLatest([this.groupId$, this.refresh$]).pipe(
@@ -159,19 +229,79 @@ private admin = inject(AdminService);
     ),
     shareReplay(1)
   );
+private assignSubjectsClick$ = new Subject<void>();
+private removeSubjectClick$ = new Subject<{ teacherId: number; subjectId: number }>();
+
+private assignSubjectsEffect$ = this.assignSubjectsClick$.pipe(
+  withLatestFrom(this.groupId$),
+  switchMap(([_, groupId]) => {
+    const teacherId = this.selectedTeacherId;
+    const subjectIds = (this.selectedSubjectIds || []).filter(Boolean);
+ const schoolYearId = this.schoolYearId
+    if (!teacherId) {
+      alert('Choisissez un enseignant.');
+      return of(null);
+    }
+    if (!subjectIds.length) {
+      alert('Choisissez au moins une matière.');
+      return of(null);
+    }
+
+    return this.admin.assignSubjectsToTeacherInClass(groupId, { teacherId, subjectIds, schoolYearId}).pipe(
+      tap(() => {
+        this.selectedSubjectIds = [];
+        this.refresh$.next();
+      }),
+      catchError(e => {
+        alert(e?.error?.message || 'Erreur affectation matières');
+        return of(null);
+      })
+    );
+  }),
+  shareReplay(1)
+);
+
+private removeSubjectEffect$ = this.removeSubjectClick$.pipe(
+  withLatestFrom(this.groupId$),
+  switchMap(([payload, groupId]) =>
+    this.admin.removeSubjectAssignmentFromTeacher(groupId, payload).pipe(
+      tap(() => this.refresh$.next()),
+      catchError(e => {
+        alert(e?.error?.message || 'Erreur suppression matière');
+        return of(null);
+      })
+    )
+  ),
+  shareReplay(1)
+);
 
   // (on “active” les effects)
-  private _effects = combineLatest([
-    this.addTeacherEffect$,
-    this.addStudentEffect$,
-    this.removeStudentEffect$,
-  ]).subscribe();
+private _effects = combineLatest([
+  this.addTeacherEffect$,
+  this.addStudentEffect$,
+  this.removeStudentEffect$,
+  this.assignSubjectsEffect$,
+  this.removeSubjectEffect$,
+]).subscribe();
 
   // VM unique pour le template
-  vm$ = combineLatest([this.groupState$, this.teachersState$, this.searchState$]).pipe(
-    map(([groupState, teachersState, searchState]) => ({ groupState, teachersState, searchState })),
-    shareReplay(1)
-  );
+vm$ = combineLatest([
+  this.groupState$,
+  this.teachersState$,
+  this.searchState$,
+  this.subjectsState$,
+  this.assignmentsState$,
+]).pipe(
+  map(([groupState, teachersState, searchState, subjectsState, assignmentsState]) => ({
+    groupState,
+    teachersState,
+    searchState,
+    subjectsState,
+    assignmentsState,
+  })),
+  shareReplay(1)
+);
+
 
   // handlers template
   refresh() { this.refresh$.next(); }
@@ -179,6 +309,18 @@ private admin = inject(AdminService);
   addStudent(s: StudentLite) { this.addStudentClick$.next(s); }
   removeStudent(studentId: number) { this.removeStudentClick$.next(studentId); }
 
+
+assignSubjects() { this.assignSubjectsClick$.next(); }
+
+removeSubject(teacherId: number, subjectId: number) {
+  this.removeSubjectClick$.next({ teacherId, subjectId });
+}
+
+toggleSubject(id: number, checked: boolean) {
+  const set = new Set(this.selectedSubjectIds);
+  checked ? set.add(id) : set.delete(id);
+  this.selectedSubjectIds = Array.from(set);
+}
   trackById = (_: number, x: { id: number }) => x.id;
 
 }

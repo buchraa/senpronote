@@ -9,7 +9,8 @@ export interface CreatePublicEnrollmentDto {
     firstName: string;
     lastName: string;
     birthDate: string;
-    desiredLevel: string;
+    targetLevel: string;
+    targetCode: string;
     notes?: string;
   }>;
 }

@@ -1,0 +1,149 @@
+<div class="app-bg min-h-screen">
+  <div class="app-content">
+    <div class="card max-w-6xl w-full space-y-6">
+
+      <!-- header -->
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold text-slate-900">Évaluations</h1>
+          <p class="text-sm text-slate-600">Choisissez une classe et une matière, puis gérez vos évaluations.</p>
+        </div>
+
+        <button type="button"
+          class="px-3 py-2 rounded-lg bg-slate-900 text-white text-sm hover:bg-slate-800"
+          (click)="refresh()">
+          Rafraîchir
+        </button>
+      </div>
+
+      <!-- filters -->
+      <ng-container *ngIf="vm$ | async as vm">
+        <div class="bg-white rounded-xl border p-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <label class="text-xs text-slate-600">
+              Classe
+              <select class="w-full border rounded px-2 py-2 text-sm bg-white mt-1"
+                      [(ngModel)]="selectedClassGroupId"
+                      (ngModelChange)="onClassChange()">
+                <option [ngValue]="null">Choisir…</option>
+                <option *ngFor="let x of vm.classesSubjects" [ngValue]="x.classGroups.classGroupId">
+                  {{ x.classGroups.label || x.classGroups.code }}
+                </option>
+              </select>
+            </label>
+
+            <label class="text-xs text-slate-600">
+              Matière
+              <select class="w-full border rounded px-2 py-2 text-sm bg-white mt-1"
+                      [(ngModel)]="selectedSubjectId"
+                      (ngModelChange)="onSubjectChange()"
+                      [disabled]="!selectedClassGroupId">
+                <option [ngValue]="null">Choisir…</option>
+                <option *ngFor="let s of subjectsForSelectedClass" [ngValue]="s.id">
+                  {{ s.name }}
+                </option>
+              </select>
+            </label>
+
+            <div class="text-xs text-slate-600 flex items-end">
+              <div class="w-full rounded border bg-slate-50 px-3 py-2 text-sm">
+                Année active : <b>{{ vm.schoolYearId || '—' }}</b>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="vm.error" class="mt-3 text-sm text-red-600">
+            {{ vm.error }}
+          </div>
+        </div>
+
+        <!-- create evaluation -->
+        <div class="bg-white rounded-xl border p-4">
+          <div class="font-semibold text-slate-900 mb-3">Créer une évaluation</div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <input class="w-full border rounded px-2 py-2 text-sm"
+                   placeholder="Titre (ex: Contrôle 1)"
+                   [(ngModel)]="newEval.title" />
+
+            <select class="w-full border rounded px-2 py-2 text-sm bg-white"
+                    [(ngModel)]="newEval.type">
+              <option value="CONTROL">Contrôle</option>
+              <option value="EXAM">Examen</option>
+              <option value="HOMEWORK">Devoir</option>
+            </select>
+
+            <input class="w-full border rounded px-2 py-2 text-sm"
+                   type="number" min="1"
+                   [(ngModel)]="newEval.maxScore"
+                   placeholder="Note /20" />
+
+            <select class="w-full border rounded px-2 py-2 text-sm bg-white"
+                    [(ngModel)]="newEval.trimester">
+              <option [ngValue]="1">Trimestre 1</option>
+              <option [ngValue]="2">Trimestre 2</option>
+              <option [ngValue]="3">Trimestre 3</option>
+            </select>
+          </div>
+
+          <div *ngIf="createError" class="mt-2 text-sm text-red-600">{{ createError }}</div>
+
+          <div class="mt-3 flex justify-end">
+            <button type="button"
+              class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm hover:bg-indigo-500 disabled:opacity-50"
+              [disabled]="creating"
+              (click)="createEvaluation()">
+              {{ creating ? 'Création...' : 'Créer' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- list -->
+        <div class="bg-white rounded-xl border overflow-hidden">
+          <div class="px-4 py-3 border-b flex items-center justify-between">
+            <div class="font-semibold text-slate-900">Liste des évaluations</div>
+            <div class="text-xs text-slate-500" *ngIf="!vm.loading">
+              {{ vm.items.length }} élément(s)
+            </div>
+          </div>
+
+          <div *ngIf="vm.loading" class="p-4 text-sm text-slate-600">Chargement…</div>
+
+          <table *ngIf="!vm.loading" class="w-full text-sm">
+            <thead class="bg-slate-50 border-b">
+              <tr>
+                <th class="text-left px-4 py-2">Titre</th>
+                <th class="text-left px-4 py-2">Type</th>
+                <th class="text-left px-4 py-2">Trim.</th>
+                <th class="text-left px-4 py-2">Max</th>
+                <th class="text-right px-4 py-2">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let e of vm.items" class="border-b hover:bg-slate-50">
+                <td class="px-4 py-2 font-medium">{{ e.title }}</td>
+                <td class="px-4 py-2">{{ e.type }}</td>
+                <td class="px-4 py-2">{{ e.trimester }}</td>
+                <td class="px-4 py-2">{{ e.maxScore }}</td>
+                <td class="px-4 py-2 text-right">
+                  <button type="button"
+                          class="px-3 py-1 rounded bg-slate-900 text-white text-xs hover:bg-slate-800"
+                          (click)="openGrades(e.id)">
+                    Saisir notes
+                  </button>
+                </td>
+              </tr>
+
+              <tr *ngIf="!vm.items.length">
+                <td colspan="5" class="px-4 py-6 text-center text-slate-500">
+                  Aucune évaluation.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+
+    </div>
+  </div>
+</div>

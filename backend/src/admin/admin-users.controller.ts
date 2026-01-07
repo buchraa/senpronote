@@ -26,10 +26,10 @@ export class AdminUsersController {
         private readonly schoolService: SchoolYearService
     ) { }
 
-@Get('school-year/active')
-  getActive() {
-    return this.schoolService.getActiveYear();
-  }
+    @Get('school-year/active')
+    getActive() {
+        return this.schoolService.getActiveYear();
+    }
 
     @Get('school-year')
     findAllSchoolYears() {
@@ -86,7 +86,7 @@ export class AdminUsersController {
         return this.svc.getRecentEnrollments();
     }
 
-        @Get('all-enrollments')
+    @Get('all-enrollments')
     getAllEnrollments() {
         return this.svc.getAllEnrollments();
     }
@@ -96,16 +96,16 @@ export class AdminUsersController {
         return this.svc.getAlerts();
     }
 
-@Get(':id')
-  getUserById(@Param('id', ParseIntPipe) id: number) {
-    return this.usersService.getUserById(id);
-  }
+    @Get(':id')
+    getUserById(@Param('id', ParseIntPipe) id: number) {
+        return this.usersService.getUserById(id);
+    }
 
 
     @Delete(':id')
     removeUser(@Param('id') id: string) {
-      return this.usersService.remove(+id);
+        return this.usersService.remove(+id);
     }
 
-    
+
 }
